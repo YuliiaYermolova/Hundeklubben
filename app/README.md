@@ -1,29 +1,36 @@
 # Hundeklubben
 
-En enkel nettside med Firebase Authentication og Cloud Firestore. Brukere kan registrere seg, logge inn med e-post eller Google, logge ut og administrere sine egne hunder. Listen oppdateres i sanntid.
+Dette er skoleprosjektet mitt. Jeg har laget en nettside for en hundeklubb der brukere kan opprette en konto, logge inn og holde oversikt over hundene sine.
 
-## Slik setter du opp prosjektet
+## Hva kan brukeren gjøre?
 
-1. Firebase-webappen er allerede koblet til i `src/firebase.js`.
-2. Under **Authentication → Sign-in method**, slå på **Email/Password** og **Google**.
-3. Under **Firestore Database**, opprett en database.
-4. Åpne **Firestore Database → Rules**, lim inn innholdet fra `firestore.rules` og publiser.
-5. Installer avhengigheter og start nettsiden:
+- Registrere seg med e-post og passord
+- Logge inn med e-post eller Google
+- Få opprettet en egen brukerprofil i Firestore
+- Legge til hunder med navn, alder og rase
+- Se sine egne hunder
+- Redigere og slette hunder
+- Se endringer i sanntid
+- Logge ut
+
+## Teknologi jeg har brukt
+
+- HTML og CSS for struktur og design
+- JavaScript for funksjonaliteten
+- Vite for å kjøre og bygge prosjektet
+- Firebase Authentication for innlogging
+- Cloud Firestore for lagring av brukerprofiler og hunder
+
+## Slik kjører du prosjektet
 
 ```bash
 npm install
 npm run dev
 ```
 
-Reglene kan også publiseres med Firebase CLI:
+Firebase-konfigurasjonen ligger i `src/firebase.js`.
 
-```bash
-npx firebase-tools login
-npx firebase-tools use --add
-npx firebase-tools deploy --only firestore:rules
-```
-
-## Data i Firestore
+## Slik er dataene organisert
 
 ```text
 users/{brukerId}
@@ -37,30 +44,26 @@ users/{brukerId}
     createdAt
 ```
 
-Dokument-ID-en i `users` er den samme som brukerens `uid` i Firebase Authentication. Hver hund ligger i en under samling under riktig bruker. Derfor er koblingen mellom bruker og hund en del av dokumentstien.
+Når en bruker registrerer seg, får brukeren en unik `uid` fra Firebase Authentication. Jeg bruker denne ID-en som dokument-ID i `users`.
 
-## Slik virker sikkerheten
+Hundene ligger i en undersamling under brukeren. Jeg valgte denne strukturen fordi det er enkelt å se hvilken bruker hundene tilhører.
 
-Firebase Authentication bekrefter hvem brukeren er og gir brukeren en unik `uid`. Firestore lagrer profilen og hundene. Security Rules sjekker `request.auth.uid` mot `userId` i dokumentstien. En bruker kan derfor bare lese, opprette, endre og slette data under sin egen profil. Reglene kontrollerer også feltene og tillater ikke at `createdAt` endres.
+## Sikkerhet
 
-`onSnapshot` lytter på brukerens hundesamling og oppdaterer listen når dataene endres. Redigering bruker `updateDoc`, mens sletting bruker `deleteDoc`.
+Jeg har laget Firestore Security Rules som sjekker at brukeren er logget inn, og at `request.auth.uid` er den samme som `userId` i dokumentstien. Derfor kan en bruker bare lese og endre sine egne data.
 
-## Mappestruktur
+Reglene kontrollerer også at hundene har riktige felt, at alderen er mellom 0 og 40 år, og at `createdAt` ikke kan endres.
 
-- `index.html`: sidene, skjemaene og hundelisten
-- `src/main.js`: innlogging, registrering og CRUD for hunder
-- `src/firebase.js`: tilkobling til Firebase
-- `src/styles.css`: responsivt design
-- `firestore.rules`: sikkerhetsregler og datavalidering
+Jeg bruker `onSnapshot` for at listen med hunder skal oppdateres med en gang når noe endres i Firestore.
 
-## Legge prosjektet på GitHub
+## Viktige filer
 
-Ikke last opp private Admin SDK-nøkler eller andre passord. Send gjerne flere små commits underveis slik at arbeidsprosessen synes:
+- `index.html`: sidene og skjemaene
+- `src/main.js`: innlogging, registrering og funksjoner for hundene
+- `src/firebase.js`: kobling til Firebase
+- `src/styles.css`: design og mobiltilpasning
+- `firestore.rules`: regler for tilgang og kontroll av data
 
-```bash
-git add .
-git commit -m "Lag hundeklubb med Firebase"
-gh repo create hundeklubben --private --source=. --push
-```
+## Testing
 
-Dersom repoet er privat, må læreren legges til som collaborator.
+Jeg har testet registrering, innlogging, utlogging, oppretting av profil og legging til, redigering og sletting av hunder. Jeg har også kontrollert at brukere ikke får tilgang til data uten å være logget inn.
