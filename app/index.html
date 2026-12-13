@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="no">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Hundeklubben er en enkel side der medlemmer kan registrere og holde oversikt over sine hunder.">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <title>Hundeklubben</title>
+</head>
+<body>
+  <div id="loadingView" class="loading-view">
+    <i data-lucide="paw-print" aria-hidden="true"></i>
+    <p>Laster Hundeklubben …</p>
+  </div>
+
+  <main id="configView" class="setup-page" hidden>
+    <section class="setup-box" aria-labelledby="setupTitle">
+      <div class="brand brand-dark">
+        <span class="brand-mark"><i data-lucide="paw-print" aria-hidden="true"></i></span>
+        <span>Hundeklubben</span>
+      </div>
+      <p class="section-label">Første oppsett</p>
+      <h1 id="setupTitle">Koble til Firebase</h1>
+      <p>Nettsiden er klar, men den trenger opplysningene fra webappen din i Firebase Console.</p>
+      <ol class="setup-steps">
+        <li>Velg <strong>Add app</strong> og deretter Web i Firebase-prosjektet.</li>
+        <li>Kopier <code>.env.example</code> til en ny fil med navnet <code>.env</code>.</li>
+        <li>Lim inn verdiene fra <code>firebaseConfig</code> i <code>.env</code>.</li>
+        <li>Slå på Email/Password og Google under Authentication.</li>
+        <li>Opprett Firestore og lim inn reglene fra <code>firestore.rules</code>.</li>
+      </ol>
+      <button id="reloadButton" class="button button-primary" type="button">
+        <i data-lucide="refresh-cw" aria-hidden="true"></i>
+        Jeg har satt opp Firebase
+      </button>
+    </section>
+  </main>
+
+  <main id="authView" class="auth-layout" hidden>
+    <section class="auth-welcome" aria-labelledby="welcomeTitle">
+      <div class="brand">
+        <span class="brand-mark"><i data-lucide="paw-print" aria-hidden="true"></i></span>
+        <span>Hundeklubben</span>
+      </div>
+      <div class="welcome-content">
+        <p class="section-label">Alt om hunden din, samlet</p>
+        <h1 id="welcomeTitle">En trygg base for deg og hunden din.</h1>
+        <p>Registrer hundene dine og hold oversikten oppdatert, uansett hvor du er.</p>
+        <ul class="benefit-list">
+          <li><i data-lucide="check" aria-hidden="true"></i>Dine egne hunder på ett sted</li>
+          <li><i data-lucide="check" aria-hidden="true"></i>Endringer vises med en gang</li>
+          <li><i data-lucide="check" aria-hidden="true"></i>Sikret med Firebase</li>
+        </ul>
+      </div>
+      <i class="welcome-paw" data-lucide="paw-print" aria-hidden="true"></i>
+    </section>
+
+    <section class="auth-panel" aria-labelledby="authTitle">
+      <div class="auth-form-wrap">
+        <div class="auth-tabs" role="tablist" aria-label="Innlogging eller registrering">
+          <button id="loginTab" class="auth-tab" type="button" role="tab" aria-selected="true">Logg inn</button>
+          <button id="registerTab" class="auth-tab" type="button" role="tab" aria-selected="false">Registrer deg</button>
+        </div>
+        <div class="auth-heading">
+          <h2 id="authTitle">Velkommen tilbake</h2>
+          <p id="authDescription">Logg inn for å se hundene dine.</p>
+        </div>
+        <form id="authForm" novalidate>
+          <div id="nameGroup" class="field" hidden>
+            <label for="nameInput">Navn</label>
+            <div class="input-wrap">
+              <i data-lucide="user-round" aria-hidden="true"></i>
+              <input id="nameInput" name="name" type="text" autocomplete="name" maxlength="80" placeholder="Ola Nordmann">
+            </div>
+          </div>
+          <div class="field">
+            <label for="emailInput">E-post</label>
+            <div class="input-wrap">
+              <i data-lucide="mail" aria-hidden="true"></i>
+              <input id="emailInput" name="email" type="email" autocomplete="email" maxlength="254" placeholder="ola@eksempel.no" required>
+            </div>
+          </div>
+          <div class="field">
+            <label for="passwordInput">Passord</label>
+            <div class="input-wrap">
+              <i data-lucide="lock-keyhole" aria-hidden="true"></i>
+              <input id="passwordInput" name="password" type="password" autocomplete="current-password" minlength="6" placeholder="Minst 6 tegn" required>
+            </div>
+          </div>
+          <p id="authError" class="form-error" role="alert" hidden></p>
+          <button id="authSubmit" class="button button-primary button-full" type="submit">Logg inn</button>
+        </form>
+        <div class="divider"><span>eller</span></div>
+        <button id="googleButton" class="button button-secondary button-full" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5a5.6 5.6 0 0 1-2.4 3.7v3h3.9c2.3-2.1 3.5-5.2 3.5-8.9Z"/><path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-2.9l-3.9-3c-1.1.7-2.5 1.2-4.1 1.2-3.1 0-5.8-2.1-6.8-5H1.2v3.1A12 12 0 0 0 12 24Z"/><path fill="#FBBC05" d="M5.2 14.3a7.2 7.2 0 0 1 0-4.6V6.6H1.2a12 12 0 0 0 0 10.8l4-3.1Z"/><path fill="#EA4335" d="M12 4.7c1.8 0 3.3.6 4.6 1.8l3.4-3.4A11.5 11.5 0 0 0 12 0 12 12 0 0 0 1.2 6.6l4 3.1c1-2.9 3.7-5 6.8-5Z"/></svg>
+          Fortsett med Google
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <div id="appView" hidden>
+    <header class="app-header">
+      <div class="header-inner">
+        <a class="brand brand-dark" href="#top" aria-label="Hundeklubben, til toppen">
+          <span class="brand-mark"><i data-lucide="paw-print" aria-hidden="true"></i></span>
+          <span>Hundeklubben</span>
+        </a>
+        <div class="user-menu">
+          <span id="userEmail" class="user-email"></span>
+          <button id="logoutButton" class="button button-quiet" type="button" aria-label="Logg ut" title="Logg ut">
+            <i data-lucide="log-out" aria-hidden="true"></i>
+            <span>Logg ut</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main id="top" class="dashboard">
+      <section class="dashboard-heading">
+        <div>
+          <p class="section-label">Min side</p>
+          <h1>Hei, <span id="userName">hundevenn</span></h1>
+          <p>Her kan du registrere og holde oversikt over hundene dine.</p>
+        </div>
+        <div class="dog-count" aria-label="Antall registrerte hunder">
+          <i data-lucide="dog" aria-hidden="true"></i>
+          <strong id="dogCount">0</strong>
+          <span id="dogCountLabel">hunder</span>
+        </div>
+      </section>
+
+      <div class="dashboard-grid">
+        <section class="dog-form-section" aria-labelledby="dogFormTitle">
+          <div class="section-heading">
+            <span class="section-icon"><i data-lucide="plus" aria-hidden="true"></i></span>
+            <div>
+              <h2 id="dogFormTitle">Legg til en hund</h2>
+              <p>Fyll inn opplysningene under.</p>
+            </div>
+          </div>
+          <form id="dogForm" novalidate>
+            <div class="field">
+              <label for="dogNameInput">Hundens navn</label>
+              <input id="dogNameInput" name="dogName" type="text" maxlength="80" placeholder="F.eks. Luna" required>
+            </div>
+            <div class="field-row">
+              <div class="field">
+                <label for="dogAgeInput">Alder i år</label>
+                <input id="dogAgeInput" name="dogAge" type="number" min="0" max="40" step="0.5" inputmode="decimal" placeholder="3" required>
+              </div>
+              <div class="field">
+                <label for="dogBreedInput">Rase</label>
+                <input id="dogBreedInput" name="dogBreed" type="text" maxlength="80" placeholder="F.eks. Border collie" required>
+              </div>
+            </div>
+            <p id="dogFormError" class="form-error" role="alert" hidden></p>
+            <div class="form-actions">
+              <button id="dogSubmit" class="button button-primary" type="submit">
+                <i data-lucide="plus" aria-hidden="true"></i>
+                <span>Legg til hund</span>
+              </button>
+              <button id="cancelEditButton" class="button button-secondary" type="button" hidden>Avbryt</button>
+            </div>
+          </form>
+        </section>
+
+        <section class="dog-list-section" aria-labelledby="dogListTitle">
+          <div class="list-heading">
+            <div>
+              <h2 id="dogListTitle">Mine hunder</h2>
+              <p>Oppdateres automatisk når du gjør endringer.</p>
+            </div>
+            <span class="live-badge"><span></span>Sanntid</span>
+          </div>
+          <div id="dogLoading" class="empty-state">
+            <i data-lucide="loader-circle" class="spin" aria-hidden="true"></i>
+            <p>Henter hundene dine …</p>
+          </div>
+          <div id="dogList" class="dog-list"></div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <template id="dogTemplate">
+    <article class="dog-card">
+      <div class="dog-card-top">
+        <span class="dog-avatar"><i data-lucide="dog" aria-hidden="true"></i></span>
+        <div class="dog-actions">
+          <button class="icon-button edit-dog" type="button" aria-label="Rediger hund" title="Rediger">
+            <i data-lucide="pencil" aria-hidden="true"></i>
+          </button>
+          <button class="icon-button delete-dog" type="button" aria-label="Slett hund" title="Slett">
+            <i data-lucide="trash-2" aria-hidden="true"></i>
+          </button>
+        </div>
+      </div>
+      <h3 class="dog-name"></h3>
+      <div class="dog-details">
+        <span><i data-lucide="paw-print" aria-hidden="true"></i><span class="dog-breed"></span></span>
+        <span><i data-lucide="calendar-days" aria-hidden="true"></i><span class="dog-age"></span></span>
+      </div>
+    </article>
+  </template>
+
+  <div id="toast" class="toast" role="status" hidden>
+    <i data-lucide="circle-check" aria-hidden="true"></i>
+    <span id="toastMessage"></span>
+    <button id="closeToast" class="toast-close" type="button" aria-label="Lukk melding">
+      <i data-lucide="x" aria-hidden="true"></i>
+    </button>
+  </div>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
